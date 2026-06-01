@@ -1,10 +1,3 @@
-;Configured at runtime memory and history in amount of characters:
-(= (maxFeedback) (empty))
-(= (maxRecallItems) (empty))
-(= (maxEpisodeRecallLines) (empty))
-(= (maxHistory) (empty))
-(= (embeddingprovider) (empty))
-
 (= (initMemory)
    (progn (println! "Initializing memory")
           (configure maxFeedback 50000)
