@@ -5,14 +5,14 @@
           (configure maxEpisodeRecallLines 20)
           (configure maxHistory 30000)
           (configure embeddingprovider Local) ;OpenAI or Local
-          (if (== (embeddingprovider) Local)
+          (if (== (eval (embeddingprovider)) Local)
               () _)))
 
 (= (getPrompt)
    (read-file (library omegaclaw ./memory/prompt.txt)))
 
 (= (getHistory)
-   (read_file_tail (library omegaclaw ./memory/history.metta) (maxHistory)))
+   (read_file_tail (library omegaclaw ./memory/history.metta) (eval (maxHistory))))
 
 (= (addToHistory $lastmessage $response $sexpr $msgnew)
    (if $msgnew
@@ -24,8 +24,8 @@
            (appendToHistory ((get_time_as_string) (newline) $response (newline) ERROR_FEEDBACK: (get-state &error))))))
 
 (= (embed $str)
-   (if (== (embeddingprovider) Local)
-       (call-embedding (string-safe $str) (embeddingprovider))
+   (if (== (eval (embeddingprovider)) Local)
+       (call-embedding (string-safe $str) (eval (embeddingprovider)))
        (useGPTEmbedding (string-safe $str))))
 
 (= (appendToHistory $addition)
@@ -36,7 +36,7 @@
           REMEMBER-SUCCESS))
 
 (= (query $str)
-   (vector-query (embed $str) (maxRecallItems)))
+   (vector-query (embed $str) (eval (maxRecallItems))))
 
 (= (episodes $time)
-   (around-time $time (maxEpisodeRecallLines)))
+   (around-time $time (eval (maxEpisodeRecallLines))))
