@@ -36,7 +36,7 @@ export OMEGACLAW_AUTH_SECRET="your-secret-here"
 ./target/release/petta run_omegaclaw.metta \
   provider=Ollama \
   IRC_server=irc.quakenet.org \
-  IRC_channel="#senars" \
+  IRC_channel="##metta" \
   IRC_port=6667
 ```
 
@@ -63,7 +63,7 @@ All parameters can be set on the command line as `key=value` pairs.
 |----------------|---------------|---------------------------------|
 | `IRC_server`   | (required)    | IRC server hostname             |
 | `IRC_port`     | 6667          | IRC port                        |
-| `IRC_channel`  | (required)    | Channel to join (e.g. `#senars`)|
+| `IRC_channel`  | (required)    | Channel to join (e.g. `##metta`)|
 | `IRC_user`     | omegaclaw     | Bot nickname (random suffix appended) |
 
 ### LLM Provider
@@ -175,7 +175,7 @@ The agent's behavior is guided by `repos/OmegaClaw-Core/memory/prompt.txt`:
 
 - Check the server and port are reachable: `nc -zv irc.quakenet.org 6667`
 - Verify IRC server allows connections from your IP
-- Some IRC networks require SASL or registered nick - `#senars` on QuakeNet is open
+- Some IRC networks require SASL or registered nick - `##metta` on QuakeNet is open
 
 ### LLM returns empty or garbled responses
 
