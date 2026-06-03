@@ -1,6 +1,6 @@
 (= (initChannels)
    (progn (println! "Initializing channels")
-          (if (== (eval (commchannel)) irc)
+          (if (== (eval (commchannel)) "irc")
               (progn (configure IRC_channel #senars)
                      (configure IRC_server "irc.quakenet.org")
                      (configure IRC_port 6667)
@@ -10,7 +10,7 @@
                      (println! "CLI channel initialized.")))))
 
 (= (receive)
-   (if (== (eval (commchannel)) irc)
+   (if (== (eval (commchannel)) "irc")
        (irc-recv)
        (let $msg (collapse (channel-recv))
             (if (== $msg ())
@@ -25,9 +25,9 @@
    (if (!= $msg (get-state &lastsend))
        (progn (change-state! &lastsend $msg)
               (let $safemsg (string-replace $msg  "\n" "\\n")
-                   (if (== (eval (commchannel)) irc)
+                   (if (== (eval (commchannel)) "irc")
                        (let $temp (cut) (irc-send $safemsg))
-                       (if (== (eval (commchannel)) cli)
+                       (if (== (eval (commchannel)) "cli")
                            (let $temp (cut) (channel-send $safemsg))
                            (println! "Only IRC and CLI are natively supported in this version."))))) _))
 

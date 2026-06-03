@@ -158,7 +158,7 @@ fn test_ws_irc_connect() {
             "server": "irc.quakenet.org",
             "port": 6667,
             "nick": "omegaclaw_test",
-            "channel": "##metta",
+            "channel": "#senars",
             "auth_secret": ""
         }),
     );
