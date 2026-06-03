@@ -1,4 +1,3 @@
-#![cfg(feature = "websocket")]
 use std::time::Duration;
 use tungstenite::{Message, WebSocket, connect, stream::MaybeTlsStream};
 
@@ -158,7 +157,7 @@ fn test_ws_irc_connect() {
             "server": "irc.quakenet.org",
             "port": 6667,
             "nick": "omegaclaw_test",
-            "channel": "#senars",
+            "channel": "##metta",
             "auth_secret": ""
         }),
     );

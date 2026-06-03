@@ -26,6 +26,7 @@
     "           (Inheritance $1 Bird)) (stv 1.0 0.9))"
     "          ((Inheritance Pingu (IntSet Feathered)) (stv 1.0 0.9)))"))
 
+
 (= (read-file $file)
    (progn (translatePredicate (exists_file $file))
           (translatePredicate (read_file_to_string $file $content ()))
@@ -41,7 +42,7 @@
    (progn (translatePredicate (exists_file $file))
           (translatePredicate (open $file append $Out))
           (translatePredicate (write $Out $str))
-          (translatePredicate (nl $Out))
+          (translatePredicate (nl $Out)),
           (translatePredicate (close $Out))
           APPEND-FILE-SUCCESS))
 

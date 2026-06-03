@@ -6,7 +6,7 @@
 #   --repl              Run in CLI REPL mode (no IRC, reads from stdin/stdout)
 #   --server <host>    IRC server (default: irc.quakenet.org)
 #   --port <port>      IRC port (default: 6667)
-#   --channel <ch>     Channel to join (default: #senars)
+#   --channel <ch>     Channel to join (default: ##metta)
 #   --nick <nick>      Bot nickname (default: omegaclaw)
 #   --provider <prov>  LLM provider (default: Ollama)
 #   --model <model>    Model name (default: from env)
@@ -31,7 +31,7 @@ PETTA="$SCRIPT_DIR/target/release/petta"
 REPL_MODE=false
 SERVER="irc.quakenet.org"
 PORT=6667
-CHANNEL="#senars"
+CHANNEL="##metta"
 NICK="omegaclaw"
 PROVIDER="Ollama"
 
@@ -76,7 +76,6 @@ if [[ "$REPL_MODE" == true ]]; then
 
     exec "$PETTA" run_omegaclaw.metta \
         provider="$PROVIDER" \
-        commchannel="cli" \
         ${MODEL:+model="$MODEL"}
 else
     echo "Starting OmegaClaw..."
@@ -88,7 +87,6 @@ else
 
     exec "$PETTA" run_omegaclaw.metta \
         provider="$PROVIDER" \
-        commchannel="irc" \
         IRC_server="$SERVER" \
         IRC_port="$PORT" \
         IRC_channel="$CHANNEL" \
