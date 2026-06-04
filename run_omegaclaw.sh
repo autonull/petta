@@ -6,7 +6,7 @@
 #   --repl              Run in CLI REPL mode (no IRC, reads from stdin/stdout)
 #   --server <host>    IRC server (default: irc.quakenet.org)
 #   --port <port>      IRC port (default: 6667)
-#   --channel <ch>     Channel to join (default: ##metta)
+#   --channel <ch>     Channel to join (default: #senars)
 #   --nick <nick>      Bot nickname (default: omegaclaw)
 #   --provider <prov>  LLM provider (default: Ollama)
 #   --model <model>    Model name (default: from env)
@@ -31,7 +31,7 @@ PETTA="$SCRIPT_DIR/target/release/petta"
 REPL_MODE=false
 SERVER="irc.quakenet.org"
 PORT=6667
-CHANNEL="##metta"
+CHANNEL="#senars"
 NICK="omegaclaw"
 PROVIDER="Ollama"
 

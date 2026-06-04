@@ -155,7 +155,7 @@ async fn handle_message(text: &str) -> WsResponse {
             let server = req.params["server"].as_str().unwrap_or("irc.libera.chat");
             let port = req.params["port"].as_u64().unwrap_or(6667) as u16;
             let nick = req.params["nick"].as_str().unwrap_or("omegaclaw");
-            let channel = req.params["channel"].as_str().unwrap_or("#omegaclaw");
+            let channel = req.params["channel"].as_str().unwrap_or("#senars");
             let auth_secret = req.params["auth_secret"].as_str().unwrap_or("");
             eprintln!(
                 "[WS] irc_connect: srv={} port={} nick={} ch={}",

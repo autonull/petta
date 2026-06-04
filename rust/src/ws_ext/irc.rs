@@ -161,7 +161,7 @@ fn irc_loop(server: String, port: u16, mut nick: String, channel: String, _auth_
                     }
 
                     if line.starts_with("PING") {
-                        let token = line.split_whitespace().nth(1).unwrap_or("");
+                        let token = line.trim_start_matches("PING").trim();
                         irc_send(&format!("PONG {}", token));
                         continue;
                     }
@@ -201,9 +201,15 @@ fn irc_loop(server: String, port: u16, mut nick: String, channel: String, _auth_
                     }
 
                     if let Some((prefix, trailing)) = line.split_once(" PRIVMSG ") {
-                        let nick_from = prefix.split('!').next().unwrap_or("");
-                        if let Some((_, msg_text)) = trailing.split_once(" :") {
+                        let nick_from = prefix.strip_prefix(':').unwrap_or(prefix).split('!').next().unwrap_or("");
+                        if let Some((target, msg_text)) = trailing.split_once(" :") {
+                            let target = target.trim();
                             let mut s = state().lock().unwrap();
+                            // Only process messages meant for our channel or a direct message to us.
+                            // `nick` here is our nickname.
+                            if target != s.channel && target != nick {
+                                continue;
+                            }
                             let result =
                                 is_allowed_msg(&s.auth_secret, &s.authed_nick, nick_from, msg_text);
                             match result {
