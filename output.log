@@ -1,0 +1,85 @@
+Starting OmegaClaw in REPL mode...
+  Provider: Test
+  Type your messages at the prompt. Press Ctrl+C to exit.
+
+[DBG] run_files called with files=["run_omegaclaw.metta", "provider=Test"]
+[DBG] backend=Swipl
+[DBG] files after filter=["run_omegaclaw.metta"], extra_args=["provider=Test"]
+[DBG] config created, ws_port=None, src_dir="./prolog"
+[DBG] calling PeTTaEngine::with_config...
+[DBG] PeTTaEngine::with_config called
+[DBG] spawning WS extension server...
+[WS] accept_loop started, waiting for connections
+[DBG] WS extension server ready on port 46039
+[DBG] creating BackendState...
+[DBG] SubprocessManager::spawn called, swipl_path="swipl"
+[DBG] swipl version check OK
+[DBG] src_dir="./prolog"
+[DBG] server source built, length=638
+[DBG] temp file created: "/tmp/petta_srv_hoJ6C5.pl"
+[DBG] temp file written
+[DBG] command: "swipl" "-q" "-t" "halt" "/tmp/petta_srv_hoJ6C5.pl"
+[DBG] setting WS_PORT=46039
+[DBG] spawning child process...
+[DBG] child spawned, pid=137212
+[DBG] taking stdin/stdout from child
+[DBG] spawn returning Ok
+[DBG] BackendState::new result: true
+[DBG] BackendState created OK, name=SWI-Prolog
+[DBG] PeTTaEngine::with_config succeeded, backend=SWI-Prolog
+[DBG] engine ready
+[DBG] processing file: run_omegaclaw.metta
+[DBG] file exists, calling load_metta_file...
+[DBG] send_query: type=F, payload_len=24
+[DBG] payload preview: "/app/run_omegaclaw.metta"
+[DBG] writing command byte: F
+[DBG] writing length: 24 (be bytes: [0, 0, 0, 24])
+[DBG] writing payload
+[DBG] flushing stdin
+[DBG] stdin written and flushed OK
+[DBG] timeout check OK
+[DBG] reading status byte (skipping 0xFF)...
+[DBG] stderr reader thread started
+[DBG] read byte: 0xff
+[DBG] read byte: 0x00
+[DBG] status byte: 0x00 (OK)
+[DBG] result count: 2
+[DBG] result[0] length: 4
+[DBG] result[0] value: "true"
+[DBG] result[1] length: 11
+[DBG] result[1] value: "(omegaclaw)"
+[DBG] load_metta_file returned 2 results
+[DBG] stderr from prolog: !!!!! runnable form: Term=[import!,&self,[library,lib_import]]
+!!!!! translate_expr OK, Goals=[findall(_23720,(library(lib_import,_23756),import!(&self,_23756,_23720)),_23660)], Result=_23660
+importer_helper_sfile(/app/prolog/../lib/lib_import)
+importer_helper_base(.)
+importer_helper_path(/app/prolog/../lib/lib_import)
+importer_helper_path_with_ext(/app/prolog/../lib/lib_import.metta)
+importer_helper_exists_ok
+!!!!! runnable form: Term=[import_prolog_function,consult]
+!!!!! translate_expr OK, Goals=[findall(_60686,import_prolog_function(consult,_60686),_60626)], Result=_60626
+!!!!! runnable form: Term=[import_prolog_function,use_module]
+!!!!! translate_expr OK, Goals=[findall(_65082,import_prolog_function(use_module,_65082),_65022)], Result=_65022
+!!!!! runnable form: Term=[import_prolog_functions_from_file,[library,lib_import.pl],[static-import!,git-import!,use-module!]]
+!!!!! translate_expr OK, Goals=[findall(_66852,(library(lib_import.pl,_66878),import_prolog_functions_from_file(_66878,[static-import!,git-import!,use-module!],_66852)),_66792)], Result=_66792
+!!!!! runnable form: Term=[import!,&self,[library,OmegaClaw-Core,lib_omegaclaw]]
+!!!!! translate_expr OK, Goals=[findall(_72848,(library(OmegaClaw-Core,lib_omegaclaw,_72884),import!(&self,_72884,_72848)),_72788)], Result=_72788
+importer_helper_sfile(/app/prolog/../lib/../repos/OmegaClaw-Core/lib_omegaclaw)
+importer_helper_base(.)
+importer_helper_path(/app/prolog/../lib/../repos/OmegaClaw-Core/lib_omegaclaw)
+importer_helper_path_with_ext(/app/prolog/../lib/../repos/OmegaClaw-Core/lib_omegaclaw.metta)
+importer_helper_path(.//app/prolog/../lib/../repos/OmegaClaw-Core/lib_omegaclaw)
+importer_helper_path_with_ext(.//app/prolog/../lib/../repos/OmegaClaw-Core/lib_omegaclaw.metta)
+importer_helper_sfile(/app/prolog/../lib/../repos/OmegaClaw-Core/lib_omegaclaw)
+importer_helper_base(.)
+importer_helper_path(/app/prolog/../lib/../repos/OmegaClaw-Core/lib_omegaclaw)
+importer_helper_path_with_ext(/app/prolog/../lib/../repos/OmegaClaw-Core/lib_omegaclaw.metta)
+importer_helper_path(.//app/prolog/../lib/../repos/OmegaClaw-Core/lib_omegaclaw)
+importer_helper_path_with_ext(.//app/prolog/../lib/../repos/OmegaClaw-Core/lib_omegaclaw.metta)
+!!!!! runnable form: Term=[omegaclaw]
+!!!!! translate_expr OK, Goals=[findall([omegaclaw],true,_73622)], Result=_73622
+
+true
+(omegaclaw)
+[DBG] run_files exit_code=0
+[DBG] stderr reader thread exiting
