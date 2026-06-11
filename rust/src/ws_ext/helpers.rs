@@ -3,6 +3,95 @@ use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
+fn strip_outer_parens(mut line: String) -> String {
+    if line.starts_with('(') && line.ends_with(')') {
+        line = line[1..line.len() - 1].trim().to_string();
+    }
+    line
+}
+
+fn get_command_name(line: &str) -> String {
+    let mut normalized = line.trim();
+    while normalized.starts_with('(') {
+        normalized = normalized[1..].trim_start();
+    }
+    while normalized.ends_with(')') {
+        normalized = normalized[..normalized.len() - 1].trim_end();
+    }
+    if normalized.is_empty() {
+        return String::new();
+    }
+    normalized.split_whitespace().next().unwrap_or("").to_string()
+}
+
+fn is_known_command(line: &str) -> bool {
+    let cmd = get_command_name(line);
+    matches!(
+        cmd.as_str(),
+        "append-file" | "episodes" | "metta" | "pin" | "query" | "read-file" |
+        "remember" | "search" | "send" | "shell" | "tavily-search" |
+        "technical-analysis" | "write-file"
+    )
+}
+
+fn decode_quoted_arg(text: &str) -> Option<String> {
+    serde_json::from_str::<String>(text).ok()
+}
+
+fn merge_send_continuations(lines: Vec<String>) -> Vec<String> {
+    let mut merged = Vec::new();
+    let mut idx = 0;
+    while idx < lines.len() {
+        let line = &lines[idx];
+        if get_command_name(line) != "send" {
+            merged.push(line.clone());
+            idx += 1;
+            continue;
+        }
+
+        let send_wrapped = line.trim().starts_with('(');
+        let mut head = line.trim();
+        while head.starts_with('(') {
+            head = head[1..].trim_start();
+        }
+
+        let parts: Vec<&str> = head.splitn(2, char::is_whitespace).collect();
+        let payload = if parts.len() > 1 { parts[1].trim() } else { "" };
+
+        let decoded_payload = if payload.starts_with('"') {
+            decode_quoted_arg(payload)
+        } else {
+            None
+        };
+        let mut text = decoded_payload.unwrap_or_else(|| payload.to_string());
+
+        idx += 1;
+        let mut continuations = Vec::new();
+        while idx < lines.len() && !is_known_command(&lines[idx]) {
+            let mut continuation = lines[idx].trim().to_string();
+            if send_wrapped && continuation.ends_with(')') {
+                continuation = continuation[..continuation.len() - 1].trim_end().to_string();
+                continuations.push(continuation);
+                idx += 1;
+                break;
+            }
+            continuations.push(continuation);
+            idx += 1;
+        }
+
+        if !continuations.is_empty() {
+            if !text.is_empty() {
+                text.push('\n');
+            }
+            text.push_str(&continuations.join("\n"));
+            merged.push(format!("send {}", serde_json::to_string(&text).unwrap()));
+        } else {
+            merged.push(line.clone());
+        }
+    }
+    merged
+}
+
 pub fn balance_parens(params: &Value) -> Result<String, String> {
     let s = params["str"].as_str().unwrap_or("");
     let s = s.replace("_quote_", "\"").replace("_newline_", "\n");
@@ -10,22 +99,23 @@ pub fn balance_parens(params: &Value) -> Result<String, String> {
 
     let special_two_arg_cmds = ["write-file", "append-file"];
 
-    for line in s.lines() {
-        let mut line = line.trim().to_string();
-        if line.is_empty() {
-            continue;
-        }
+    let raw_lines: Vec<String> = s.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
+    let lines = merge_send_continuations(raw_lines);
+
+    for mut line in lines {
         if line.starts_with("(-") {
             line = format!("(pin -{}", &line[2..]);
         } else if line.starts_with("-") {
             line = format!("pin {}", line);
         }
 
-        if line.starts_with('(') && line.ends_with(')') {
-            line = line[1..line.len() - 1].trim().to_string();
+        line = strip_outer_parens(line);
+
+        let parts: Vec<&str> = line.splitn(2, char::is_whitespace).collect();
+        if parts.is_empty() || parts[0].is_empty() {
+            continue;
         }
 
-        let parts: Vec<&str> = line.splitn(2, |c: char| c.is_whitespace()).collect();
         let cmd = parts[0];
         let rest = if parts.len() > 1 { parts[1].trim() } else { "" };
 
@@ -60,7 +150,7 @@ pub fn balance_parens(params: &Value) -> Result<String, String> {
                     filename = format!("\"{}\"", rest[1..].replace('"', "\\\""));
                 }
             } else {
-                let split_rest: Vec<&str> = rest.splitn(2, |c: char| c.is_whitespace()).collect();
+                let split_rest: Vec<&str> = rest.splitn(2, char::is_whitespace).collect();
                 filename = format!("\"{}\"", split_rest[0].replace('"', "\\\""));
                 if split_rest.len() > 1 {
                     content = split_rest[1].trim().to_string();
@@ -122,7 +212,7 @@ pub fn around_time(params: &Value) -> Result<String, String> {
         Err(_) => return Ok("".to_string()),
     };
 
-    let history_path = Path::new("repos/OmegaClaw-Core/memory/history.metta");
+    let history_path = Path::new("lib/omegaclaw/memory/history.metta");
     if !history_path.exists() {
         return Ok("".to_string());
     }
