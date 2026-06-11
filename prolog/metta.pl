@@ -13,7 +13,7 @@ library(X, Y, Path) :-
     ; atomic_list_concat([Path0, '.pl'], PathPl),
       exists_file(PathPl)
     -> Path = Path0
-    ; atomic_list_concat([Base, '/../repos/', X, '/', Y], Path)
+    ; atomic_list_concat([Base, '/../lib/', X, '/', Y], Path)
     ).
 :- prolog_load_context(directory, Source),
    directory_file_path(Source, '..', Parent),
