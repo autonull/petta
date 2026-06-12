@@ -91,6 +91,7 @@ async fn asi_one_call(api_key: &str, prompt: &str, max_tokens: u32) -> Result<St
 }
 
 pub async fn call(params: &Value) -> Result<String, String> {
+    let _reasoning_mode = params.get("reasoning_mode").and_then(|v| v.as_str()).unwrap_or("medium");
     let provider = params["provider"].as_str().unwrap_or("OpenAI");
     let prompt = params["prompt"].as_str().unwrap_or("");
     let max_tokens = params["max_tokens"].as_u64().unwrap_or(6000) as u32;
@@ -102,7 +103,9 @@ pub async fn call(params: &Value) -> Result<String, String> {
         }
         "OpenAI" => {
             let key = api_key("OPENAI_API_KEY", "OpenAI")?;
-            openai_compatible("https://api.openai.com/v1", "gpt-5.4", &key, prompt, max_tokens)
+            let model = std::env::var("OPENAI_MODEL").unwrap_or_else(|_| "gpt-4-turbo".into());
+            // Reasoning mode parameter could be integrated into openai_compatible natively.
+            openai_compatible("https://api.openai.com/v1", &model, &key, prompt, max_tokens)
                 .await
         }
         "ASICloud" => {
