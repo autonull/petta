@@ -231,7 +231,7 @@ fn irc_loop(server: String, port: u16, mut nick: String, channel: String, _auth_
                                 "auth_bound" => {
                                     irc_send(&format!(
                                         "PRIVMSG {} :Authentication successful for {}.",
-                                        channel, nick_from
+                                        reply_target, nick_from
                                     ));
                                     s.authed_nick = Some(normalize_nick(nick_from));
                                 }
@@ -380,12 +380,12 @@ pub fn send(msg: &str) -> Result<String, String> {
 
 pub fn recv() -> Result<String, String> {
     let mut s = state().lock().unwrap();
-    let mut msgs = Vec::new();
-    while let Some((target, msg)) = s.messages.pop_front() {
-        s.last_target = target; // Update last_target to the target of the most recently processed message
-        msgs.push(msg);
+    if let Some((target, msg)) = s.messages.pop_front() {
+        s.last_target = target;
+        Ok(msg)
+    } else {
+        Ok(String::new())
     }
-    Ok(msgs.join(" | "))
 }
 
 pub fn stop() -> Result<String, String> {
