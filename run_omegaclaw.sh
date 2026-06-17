@@ -76,6 +76,7 @@ if [[ "$REPL_MODE" == true ]]; then
 
     exec "$PETTA" run_omegaclaw.metta \
         provider="$PROVIDER" \
+        commchannel="cli" \
         ${MODEL:+model="$MODEL"}
 else
     echo "Starting OmegaClaw..."
