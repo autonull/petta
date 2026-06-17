@@ -13,9 +13,10 @@ const NICK_COLLISION_MAX_RETRIES: u32 = 3;
 
 struct IrcState {
     writer: Option<Arc<Mutex<TcpStream>>>,
-    messages: VecDeque<String>,
+    messages: VecDeque<(String, String)>, // (target, message_text)
     connected: bool,
     channel: String,
+    last_target: String,
     auth_secret: String,
     authed_nick: Option<String>,
     running: bool,
@@ -31,6 +32,7 @@ fn state() -> &'static Arc<Mutex<IrcState>> {
             messages: VecDeque::new(),
             connected: false,
             channel: String::new(),
+            last_target: String::new(),
             auth_secret: String::new(),
             authed_nick: None,
             running: false,
@@ -210,11 +212,21 @@ fn irc_loop(server: String, port: u16, mut nick: String, channel: String, _auth_
                             if target != s.channel && target != nick {
                                 continue;
                             }
+
+                            // Determine where to send replies to this message.
+                            // If it was sent directly to the bot (target == nick), reply to the user.
+                            // Otherwise, reply to the channel it was sent in.
+                            let reply_target = if target == nick {
+                                nick_from.to_string()
+                            } else {
+                                target.to_string()
+                            };
+
                             let result =
                                 is_allowed_msg(&s.auth_secret, &s.authed_nick, nick_from, msg_text);
                             match result {
                                 "allow" => {
-                                    s.messages.push_back(format!("{}: {}", nick_from, msg_text));
+                                    s.messages.push_back((reply_target, format!("{}: {}", nick_from, msg_text)));
                                 }
                                 "auth_bound" => {
                                     irc_send(&format!(
@@ -299,6 +311,7 @@ pub fn connect(
     {
         let mut s = state().lock().unwrap();
         s.channel = ch.clone();
+        s.last_target = ch.clone();
         s.auth_secret = auth_secret.to_string();
         s.authed_nick = None;
         s.connected = false;
@@ -322,12 +335,12 @@ pub fn connect(
 }
 
 pub fn send(msg: &str) -> Result<String, String> {
-    let (channel, writer) = {
+    let (target, writer) = {
         let s = state().lock().unwrap();
         if !s.connected {
             return Err("IRC not connected".into());
         }
-        (s.channel.clone(), s.writer.clone())
+        (s.last_target.clone(), s.writer.clone())
     };
 
     let writer = writer.ok_or("IRC writer unavailable")?;
@@ -352,7 +365,7 @@ pub fn send(msg: &str) -> Result<String, String> {
             if chunk_str.is_empty() {
                 continue;
             }
-            let cmd = format!("PRIVMSG {} :{}", channel, chunk_str);
+            let cmd = format!("PRIVMSG {} :{}", target, chunk_str);
             if let Ok(mut wlock) = writer.lock() {
                 let _ = wlock.write_all(format!("{}\r\n", cmd).as_bytes());
                 let _ = wlock.flush();
@@ -368,7 +381,8 @@ pub fn send(msg: &str) -> Result<String, String> {
 pub fn recv() -> Result<String, String> {
     let mut s = state().lock().unwrap();
     let mut msgs = Vec::new();
-    while let Some(msg) = s.messages.pop_front() {
+    while let Some((target, msg)) = s.messages.pop_front() {
+        s.last_target = target; // Update last_target to the target of the most recently processed message
         msgs.push(msg);
     }
     Ok(msgs.join(" | "))
